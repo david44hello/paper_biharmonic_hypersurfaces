@@ -1,0 +1,16 @@
+{
+  "challenge_module": "RegistryChallenge",
+  "solution_module": "RegistrySolution",
+  "definition_names": [],
+  "theorem_names": [
+    "Biharmonic.Paper.ode",
+    "Biharmonic.Paper.sphere",
+    "Biharmonic.Paper.riemannian",
+    "Biharmonic.Paper.pseudo"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

@@ -1,0 +1,124 @@
+version: v0.4
+project:
+  name: "Constant mean curvature of biharmonic hypersurfaces in the sphere and rigidity in space forms"
+  description: >-
+    Four theorems are compared. The hypersurfaces are connected smooth immersions of dimension n >= 2.
+    Constancy means that the square of the scalar mean curvature H is constant, allowing local choices
+    of unit normal. With unit normal of square e, nH = e tr(A). The squared shape norm is tr(A^2).
+    The rough Laplacian is minus the metric trace of the second covariant derivative. In Theorem 1.1 (sphere), every biharmonic hypersurface of the unit sphere has
+    constant mean curvature. If it is nonminimal, the squared norm of the shape operator is n and
+    scalar curvature is constant. The metric is the Euclidean pullback. Biharmonicity means stationarity
+    of the bienergy for variations with compact support in charts. In Theorem 1.2 (riemannian), for any
+    Riemannian ambient manifold of constant curvature, if the rough Laplacian of the mean curvature
+    vector equals a constant real multiple L of that vector, the hypersurface has constant mean curvature
+    and is minimal or has squared shape norm L. Theorem 1.3 (pseudo) treats the same equation in
+    pseudo-Riemannian space forms with nondegenerate induced metric. The gradient of H has square zero.
+    H squared is constant if the induced metric is definite or the shape operator is diagonalizable over
+    the reals at each point. Theorem 2.3 (ode) proves local constancy of k for the holomorphic system
+    with m >= 1, c and L complex, l_i' = (l_i - k) a_i, a_i' = a_i^2 + k l_i + c,
+    sum l_i = -3 k and k'' = k' sum a_i + k (k^2 + sum l_i^2 - L). No external result is assumed.
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math.DG, math.CV]
+  msc2020: [53C42, 53C40, 58E20, 34M35]
+sources:
+- title: "Every Biharmonic Hypersurface in a Sphere Has Constant Mean Curvature, as Conjectured in 2008"
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25647169
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25647169
+  relationship: formalizes
+  note: >-
+    Preprint. The concept DOI covers all versions. Theorem numbers refer to version 1
+    (10.5281/zenodo.25647170).
+prover:
+  name: Lean
+  version: v4.37.1
+dependencies:
+- name: mathlib
+  version: v4.37.1
+artifacts:
+  lean_root: .
+  lean_toolchain: lean-toolchain
+  lakefile: lakefile.toml
+  lake_manifest: lake-manifest.json
+  challenge_module: RegistryChallenge
+  solution_module: RegistrySolution
+  comparator_config: comparator.json
+  verification_script: scripts/check.sh
+  readme: README.md
+  reading_guide: WHAT_TO_READ.md
+  claim_map: CLAIM_MAP.tsv
+  axiom_probe: PrintAxioms.lean
+  frozen_manifest: FROZEN_STATEMENTS_SHA256SUMS
+summary:
+  title: "Constant mean curvature of biharmonic hypersurfaces in the sphere and rigidity in space forms"
+  abstract: >-
+    A connected biharmonic hypersurface of dimension n >= 2 in the unit sphere has constant mean curvature.
+    The same conclusion holds for connected immersed hypersurfaces of dimension n >= 2 in Riemannian
+    space forms when the rough Laplacian of the mean curvature vector is a constant real multiple of it.
+    In a pseudo-Riemannian manifold of constant curvature, the same equation on a connected immersed
+    hypersurface of dimension n >= 2 with nondegenerate induced metric forces the gradient of H to have
+    square zero. If the induced metric is definite or the shape operator is diagonalizable over the reals
+    everywhere, H squared is constant. The analytic core is a local rigidity theorem for a constrained holomorphic system.
+status:
+  scope: >-
+    The comparison covers Theorems 1.1, 1.2, 1.3 and 2.3, including the alternatives for the squared
+    shape norm and the additional conclusions on scalar curvature and indefinite metrics. The library also
+    proves the consequence for connected Euclidean null 2-type hypersurfaces of dimension at least two.
+    The variational definition uses compactly supported variations in charts. The global space of variations
+    is not formalized. No proof step or external result is assumed. The classification of proper biharmonic hypersurfaces,
+    higher codimension and the possibility of a nonzero null gradient in general remain open in the paper.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    models: [Claude, Gemini, ChatGPT]
+    tool_setup: "Written with the help of AI: Claude, Gemini and ChatGPT wrote the Lean files."
+fidelity:
+  divergences: >-
+    Smooth metrics are given by their compatible chart components. In Theorem 1.1 stationarity
+    is tested only on variations with compact support in a chart. This weaker hypothesis suffices. The rough Laplacian is
+    the negative trace of the second covariant derivative. The proofs use
+    a characteristic polynomial for the spectral argument, a field trace for the residue argument
+    and a weighted estimate for the radial Euler equation. The complex theorem uses a neighborhood
+    of a point in an open set. No global continuation is assumed.
+review:
+  status: agent-reviewed
+  reviewers: [Claude]
+  notes: "Claude compared each Lean statement in this entry with the paper. Lean's kernel and lake comparator checked the proofs."
+alignment:
+  namespace: Biharmonic.Paper
+  statements:
+  - source: >-
+      Theorem 2.3. Every local holomorphic solution of the trace, first-order and second-order
+      equations with m >= 1 and arbitrary complex c and L has locally constant k.
+    lean: Biharmonic.Paper.ode
+    module: RegistryChallenge
+    status: proved
+  - source: >-
+      Theorem 1.1. A connected biharmonic immersed hypersurface of dimension n >= 2 in the unit
+      sphere has constant squared mean curvature. If nonminimal, it has squared shape norm n and
+      constant scalar curvature. Includes existence of the round metric.
+    lean: Biharmonic.Paper.sphere
+    module: RegistryChallenge
+    status: proved
+  - source: >-
+      Theorem 1.2. For a connected immersed hypersurface of dimension n >= 2 in a Riemannian
+      space form with the vector eigenvalue equation and L real, the squared mean curvature is
+      constant and either the hypersurface is minimal or its squared shape norm equals L.
+    lean: Biharmonic.Paper.riemannian
+    module: RegistryChallenge
+    status: proved
+  - source: >-
+      Theorem 1.3. The vector eigenvalue equation on a connected immersed hypersurface of
+      dimension n >= 2 in a pseudo-Riemannian space form with nondegenerate induced metric forces
+      the gradient of H to have square zero. If the induced metric is definite or the shape
+      operator is diagonalizable over the reals at every point, then H squared is constant.
+    lean: Biharmonic.Paper.pseudo
+    module: RegistryChallenge
+    status: proved
