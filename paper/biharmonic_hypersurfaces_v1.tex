@@ -1,0 +1,443 @@
+
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\raggedbottom
+\hypersetup{
+  pdftitle={Every Biharmonic Hypersurface in a Sphere Has Constant Mean Curvature, as Conjectured in 2008},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\C}{\mathbb C}\newcommand{\R}{\mathbb R}\newcommand{\Sph}{\mathbb S}
+\newcommand{\ka}{\kappa}\newcommand{\la}{\lambda}\newcommand{\eps}{\varepsilon}
+\newcommand{\ii}{\mathrm i}\newcommand{\dd}{\mathrm d}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\DeclareMathOperator{\SO}{SO}\DeclareMathOperator{\Real}{Re}\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\diver}{div}
+
+\makeatletter\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{0.6\baselineskip}{-0.6em}{\normalfont\itshape}}\makeatother
+
+\title[Every biharmonic hypersurface in a sphere has constant mean curvature]{Every Biharmonic Hypersurface in a Sphere Has Constant Mean Curvature, as Conjectured in 2008}
+\author{Dave Goel}
+\subjclass[2020]{Primary 53C42; Secondary 53C40, 58E20, 34M35}
+\keywords{biharmonic hypersurfaces, constant mean curvature, space forms, Chen's conjecture, Balmu\c{s}--Montaldo--Oniciuc conjecture}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25647170}{December 26, 2026, 04:55 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/JKNWH.LRGTL}{mathpreprints.org/JKNWH.LRGTL}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+We prove that every connected biharmonic hypersurface of the unit sphere $\mathbb S^{n+1}$, $n\ge2$, has constant mean curvature, without any assumption on completeness, compactness or the principal curvatures. This is the hypersurface case of a conjecture of Balmu\c{s}, Montaldo and Oniciuc. More generally, for $n\ge2$ a connected hypersurface $M^n$ of a Riemannian space form of any curvature whose mean curvature vector satisfies $\Delta\vec H=\Lambda\vec H$ with a constant $\Lambda$ has constant mean curvature. For $\Lambda\le0$ this was known. For $\Lambda>0$ it was known, to our knowledge, only in low dimensions or under additional assumptions. In Euclidean space it follows that connected null $2$-type hypersurfaces of any dimension $n\ge2$ have constant mean curvature. For connected hypersurfaces of pseudo-Riemannian space forms with nondegenerate induced metric the same equation implies constant mean curvature unless the gradient of the mean curvature is a null vector field that does not vanish identically. This cannot happen if the shape operator is diagonalizable over the reals at every point. The proof reduces the problem to a system of ordinary differential equations, which we study in complex time. One of the equations alone gives an estimate for the principal curvature in the direction of the gradient, which implies that this curvature is constant if it is an entire function of time. The remaining equation excludes finite singularities: if a blow-up limit of this curvature at such a point were not zero, it would give a solution on an algebraic curve, where the equations contradict each other. So all these limits are zero, and then a perturbed Euler equation shows that the singularity is removable.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/JKNWH.LRGTL}{mathpreprints.org/JKNWH.LRGTL} and \href{https://github.com/david44hello/paper_biharmonic_hypersurfaces/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-26, 04:55 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25647170}{doi:10.5281/zenodo.25647170} (latest \href{https://doi.org/10.5281/zenodo.25647169}{25647169}) \textperiodcentered{} \href{https://github.com/david44hello/paper_biharmonic_hypersurfaces/tree/v1}{GitHub v1}
+\end{itemize}}
+\footnotetext[2]{Lean formalization forthcoming.}
+\setcounter{footnote}{2}
+
+
+\section{Introduction}
+
+A map $\varphi$ between Riemannian manifolds is \emph{biharmonic} if it is a critical point of the bienergy $\frac12\int|\tau(\varphi)|^2$ with respect to variations with compact support, where $\tau(\varphi)$ is the tension field. A submanifold is called biharmonic if its inclusion is a biharmonic map. Minimal submanifolds are biharmonic, and a biharmonic submanifold that is not minimal is called \emph{proper} biharmonic. For submanifolds of Euclidean space the condition is $\Delta\vec H=0$, where $\vec H$ is the mean curvature vector. Chen conjectured in 1991 that every biharmonic submanifold of Euclidean space is minimal \cite{Chen91}.
+
+The sphere $\Sph^{n+1}$ does contain proper biharmonic hypersurfaces. The standard examples are the small hypersphere $\Sph^n(1/\sqrt2)$ and the products $\Sph^{k}(1/\sqrt2)\times\Sph^{n-k}(1/\sqrt2)$ with $1\le k\le n-1$ and $k\neq n-k$ \cite{Jiang,CMO01,CMO02}. In 2008 Balmu\c{s}, Montaldo and Oniciuc proposed two conjectures \cite{BMO08}: every biharmonic submanifold of a sphere has constant mean curvature, and the examples above are locally the only proper biharmonic hypersurfaces. The first of them is known for hypersurfaces of dimension at most five \cite{CMO01,BMO10,GLV,FHZ23} and under various additional assumptions; see the survey \cite{FO}. Recently Chen's conjecture was proved for hypersurfaces \cite{Abraham,Wang,FHY}, and also the corresponding statement in hyperbolic space \cite{Wang,FHY}. For the sphere these methods give bounds for a possible counterexample: its mean curvature $H$, which is the trace of the shape operator divided by $n$, satisfies $H^2\le\frac{4(n-1)}{n(n+8)}$ everywhere, with strict inequality where $\nabla H\ne0$ \cite{Wang}, and with strict inequality everywhere if $n\ge4$ \cite{FHY}. The general case remained open.
+
+\begin{theorem}\label{thm:bmo}
+Let $n\ge2$. Every connected biharmonic hypersurface $M^n$ of the unit sphere $\Sph^{n+1}$ has constant mean curvature. So $M$ is minimal, or its shape operator satisfies $|A|^2=n$ and its scalar curvature is constant as well.
+\end{theorem}
+
+This proves the conjecture of \cite{BMO08} on the mean curvature for hypersurfaces of every dimension. For $n\ge6$ it is new, to our knowledge. Here $A$ is the shape operator and $|A|^2=\tr A^2$. Hypersurfaces are always smooth and immersed. They need not be complete, embedded or orientable. The mean curvature $H$ is defined up to sign by the choice of a local unit normal field, and ``constant mean curvature'' means that $H^2$ is constant. Theorem~\ref{thm:bmo} is a special case of the following result. We write $\Delta=-\diver\nabla$, and we use the same symbol for the rough Laplacian on sections of the pull-back of the tangent bundle of the ambient space.
+
+\begin{theorem}\label{thm:main}
+Let $n\ge2$, $c,\Lambda\in\R$, and let $M^n$ be a connected hypersurface of a Riemannian manifold $N^{n+1}(c)$ of constant curvature $c$. If its mean curvature vector satisfies
+\begin{equation}\label{eq:eigen}
+\Delta\vec H=\Lambda\vec H,
+\end{equation}
+then the mean curvature of $M$ is constant. So $M$ is minimal or $|A|^2=\Lambda$.
+\end{theorem}
+
+A hypersurface of $N^{n+1}(c)$ is biharmonic if and only if \eqref{eq:eigen} holds with $\Lambda=nc$. So Theorem~\ref{thm:main} contains Theorem~\ref{thm:bmo}. If $\Lambda\le0$, then the theorem says that $M$ is minimal. This was proved by Wang \cite{Wang}, and it contains Chen's conjecture for hypersurfaces ($c=\Lambda=0$; see also \cite{Abraham,FHY}) and its analogue in hyperbolic space ($\Lambda=nc<0$; see also \cite{FHY}). For $\Lambda>0$ and arbitrary $n$ Theorem~\ref{thm:main} is new for every $c$, to our knowledge. In Euclidean space, equation \eqref{eq:eigen} goes back to Chen's work on submanifolds of finite type \cite{Chen88,Chen91}. A submanifold is of null $2$-type if its position vector is $x=x_0+x_1$ with nonconstant $x_0,x_1$, $\Delta x_0=0$ and $\Delta x_1=\Lambda x_1$, $\Lambda\neq0$. Since $\Delta x=-n\vec H$, it satisfies \eqref{eq:eigen}. For hypersurfaces of $\R^{n+1}$ with \eqref{eq:eigen}, constant mean curvature was known for $n\le5$ \cite{Chen88,HV,Defever,FZ,YZ} and, for null $2$-type hypersurfaces, if there are at most three distinct principal curvatures \cite{FL,Fu15}. The circular cylinders $\Sph^k(\rho)\times\R^{n-k}$, $1\le k\le n-1$, $\rho>0$, satisfy \eqref{eq:eigen} with $\Lambda=k/\rho^2$ and are not minimal.
+
+Our proof also applies to indefinite metrics. Let $N^{n+1}_s(c)$ be a pseudo-Riemannian manifold of index $s$ and constant curvature $c$. We write $\ip\cdot\cdot$ for all metrics. It was conjectured in \cite{AK} that a hypersurface of pseudo-Euclidean space with \eqref{eq:eigen} has constant mean curvature. For $n=4$ and all $N^5_s(c)$ see \cite{YLD}.
+
+\begin{theorem}\label{thm:pseudo}
+Let $n\ge2$, $c,\Lambda\in\R$, and let $M^n$ be a connected hypersurface of $N^{n+1}_s(c)$ with nondegenerate induced metric which satisfies \eqref{eq:eigen}. Then the gradient of its mean curvature satisfies $\ip{\nabla H}{\nabla H}=0$ on $M$. If the induced metric is definite, or if the shape operator is diagonalizable over $\R$ at every point, then the mean curvature is constant.
+\end{theorem}
+
+We do not know whether $\nabla H$ can be a null vector field that is not zero.
+
+\subsection*{What is not proved.} The other conjecture of \cite{BMO08}, the classification of proper biharmonic hypersurfaces of $\Sph^{n+1}$, remains open. By Theorem~\ref{thm:bmo} it is now a question about hypersurfaces with nonzero constant mean curvature and $|A|^2=n$. The conjecture on the mean curvature remains open in higher codimension.
+
+\subsection*{Idea of the proof.} Suppose that $\nabla H\ne0$ somewhere, in the Riemannian case. Along an integral curve of $\nabla H$, parametrized by arc length, the principal curvature $\ka=-nH/2$ in this direction, the other principal curvatures $\la_i$, and the curvatures $a_i$ of the level sets of $H$ satisfy a system of ordinary differential equations, which consists of a trace relation (A), a second order equation (B) for $\ka$, and Riccati type equations (Section~\ref{sec:reduction}). Such systems have been the basis of most earlier work, in particular \cite{KU,FHZ21,FHZ23,Abraham,Wang,FHY}. In \cite{Wang,FHY} real solutions are followed on their maximal interval, and it is essential that $|A|^2-\Lambda$ has a sign. For $\Lambda>0$ its sign is not known in advance. We let the time variable be complex instead.
+
+\begin{enumerate}
+\item[1.] The relation (A) alone implies $|\ka(t)|\le C(1/r+|c|^{1/2})$ if $\ka$ is holomorphic in the disc of radius $r$ about $t$ (Lemma~\ref{lem:est}). The proof is a rescaling argument with Liouville's theorem. So $\ka$ is constant if it is an entire function, and we have to exclude singularities of $\ka$ at finite complex times.
+\item[2.] At a singular time $t_*$ we rescale. The limits with $\ka\not\equiv0$ solve the system with $c=\Lambda=0$. The orbits of the system without (B) lie in algebraic sets of dimension at most three. Equation (B) reduces this bound to two, and a limit with $\ka\not\equiv0$ lives at infinity, in dimension at most one. So all quotients of the functions $a_i,\la_i$ of such a limit are rational functions on a compact Riemann surface. At a suitable point of this surface the equations contradict each other (Section~\ref{sec:blowup}). So all limits have $\ka\equiv0$, and $(t-t_*)\ka(t)\to0$ along the radius that ends at $t_*$.
+\item[3.] Then a combination of (A), its derivatives and (B) is a perturbed Euler equation for $\ka$ at $t_*$ whose exponents both have real part less than $-1$. It follows that $\ka$ is bounded and then holomorphic at $t_*$ (Section~\ref{sec:removal}).
+\end{enumerate}
+
+\section{Reduction to ordinary differential equations}\label{sec:reduction}
+
+We treat all signatures at once. Let $M^n\subset N_s^{n+1}(c)$ be a hypersurface with nondegenerate induced metric, $\xi$ a local unit normal field, $\ip\xi\xi=\eps\in\{1,-1\}$, and $\widetilde\nabla_X\xi=-AX$, where $\widetilde\nabla$ is the Levi-Civita connection of $N$. The operator $A$ is self-adjoint. The Gauss formula is $\widetilde\nabla_XY=\nabla_XY+\eps\ip{AX}Y\xi$, and $\vec H=H\xi$ with $nH=\eps\tr A$. Traces are taken with respect to the metric: in a local frame with $\ip{e_i}{e_j}=\eps_i\delta_{ij}$, $\eps_i=\pm1$, the term with index $i$ gets the sign $\eps_i$. This convention is also used for $\Delta$ if the metrics are indefinite. With $R(X,Y)Z=\nabla_X\nabla_YZ-\nabla_Y\nabla_XZ-\nabla_{[X,Y]}Z$ and the same convention for the curvature $\widetilde R$ of $N$, the equations of Gauss and Codazzi are
+\begin{gather}
+R(X,Y)Z=c\bigl(\ip YZX-\ip XZY\bigr)+\eps\bigl(\ip{AY}ZAX-\ip{AX}ZAY\bigr),\label{eq:gauss}\\
+(\nabla_XA)Y=(\nabla_YA)X .\label{eq:codazzi}
+\end{gather}
+\begin{lemma}\label{lem:split}
+Equation \eqref{eq:eigen} is equivalent to
+\begin{equation}\label{eq:split}
+2A\nabla H=-n\eps H\,\nabla H,\qquad \Delta H+\eps H\tr A^2=\Lambda H .
+\end{equation}
+If $N$ is Riemannian, then the immersion is biharmonic if and only if \eqref{eq:eigen} holds with $\Lambda=nc$.
+\end{lemma}
+\begin{proof}
+We have $\widetilde\nabla_X(H\xi)=X(H)\xi-HAX$. Differentiate again and take the trace with a local frame that is orthonormal and parallel at the point. By \eqref{eq:codazzi}, $\sum\eps_i(\nabla_{e_i}A)e_i=\nabla\tr A=n\eps\nabla H$. So
+\[
+\Delta(H\xi)=(\Delta H+\eps H\tr A^2)\,\xi+2A\nabla H+n\eps H\nabla H .
+\]
+The bitension field of an isometric immersion into a Riemannian space of constant curvature $c$ vanishes if and only if $\Delta\vec H=nc\vec H$, because $\sum\widetilde R(e_i,\vec H)e_i=-nc\vec H$ \cite{Jiang,CMO02}.
+\end{proof}
+
+Assume from now on that \eqref{eq:eigen} holds. Let $\mathcal V\subset M$ be the open set where $\ip{\nabla H}{\nabla H}\neq0$. Suppose that $\mathcal V$ is not empty. All arguments are local, so we work near a point of $\mathcal V$ and fix the unit normal field $\xi$ there. Put $E=\nabla H/|\ip{\nabla H}{\nabla H}|^{1/2}$ and $\ip EE=\eps_0\in\{1,-1\}$, and let $\ka=-n\eps H/2$. By \eqref{eq:split}, $AE=\ka E$. So $A$ maps $E^\perp$ to itself. Let $B$ be the restriction of $A$ to $E^\perp$. The derivative of $\ka$ vanishes on $E^\perp$, and $E(\ka)\neq0$. From $\tr A=n\eps H=-2\ka$ we get
+\begin{equation}\label{eq:trB}
+\tr B=-3\ka,\qquad \tr A^2=\ka^2+\tr B^2 .
+\end{equation}
+For $X\perp E$ let $\Omega X=-\nabla_XE\in E^\perp$. Since $E$ is a multiple of a gradient, $\ip{\nabla_XE}Y=\ip{\nabla_YE}X$ for $X,Y\perp E$. So $\Omega$ is self-adjoint.
+\begin{lemma}\label{lem:frame}
+On an open dense subset $\mathcal V'$ of $\mathcal V$ the number $\ka$ is not an eigenvalue of $B$. On $\mathcal V'$ we have $\nabla_EE=0$ and $B\Omega=\Omega B$. Along the integral curves of $E$ in $\mathcal V'$, with respect to parallel frames of $E^\perp$ and with $'=\nabla_E$,
+\begin{equation}\label{eq:matrix}
+B'=(B-\ka)\Omega,\qquad \Omega'=\Omega^2+\eps_0(c+\eps\ka B),\qquad \ka''=\ka'\tr\Omega+\eps_0\ka(\eps\tr A^2-\Lambda).
+\end{equation}
+\end{lemma}
+\begin{proof}
+For $X\perp E$ equation \eqref{eq:codazzi} gives
+\begin{equation}\label{eq:nablaE}
+(\nabla_EA)X=(\nabla_XA)E=X(\ka)E+\ka\nabla_XE-A\nabla_XE=(B-\ka)\Omega X .
+\end{equation}
+The operator $\nabla_EA$ is self-adjoint and, by \eqref{eq:nablaE}, maps $E^\perp$ to itself. So $(B-\ka)\Omega$ is self-adjoint on $E^\perp$. Hence $B$ and $\Omega$ commute.
+
+Let $k$ be the algebraic multiplicity of $\ka$ as an eigenvalue of $B$, where $k=0$ is allowed. It is an upper semicontinuous function with integer values, so it is locally constant on an open dense set. Let $\mathcal V'$ be this set and suppose that $k\ge1$ on some component. There the spectral projection $P$ of $A$ to the generalized eigenspace for $\ka$ has rank $k+1$, and it is smooth, because locally it is the integral of $\frac1{2\pi\ii}(z-A)^{-1}$ over a fixed small circle around $\ka$. From $\tr(PA)=(k+1)\ka$ and $\tr\bigl((\nabla_EP)A\bigr)=0$ we get $\tr(P\nabla_EA)=(k+1)E(\ka)$. Here the second trace vanishes because $P^2=P$ implies $P(\nabla_EP)P=0$ and $(1-P)(\nabla_EP)(1-P)=0$, while $A$ commutes with $P$. The vector $E$ contributes $\eps_0\ip{(\nabla_EA)E}E=E(\ka)$ to this trace. So, with the spectral projection $P_0$ of $B$, $\tr\bigl(P_0(B-\ka)\Omega\bigr)=kE(\ka)$. But $P_0(B-\ka)$ is nilpotent and commutes with $\Omega$. So the trace is $0$, and $E(\ka)=0$, a contradiction. Hence $k=0$ on $\mathcal V'$.
+
+For $X\perp E$, the $E$-component of \eqref{eq:nablaE} vanishes, so $0=\ip X{(\nabla_EA)E}=\ip X{(\ka-B)\nabla_EE}$. Here $\nabla_EE\perp E$ and $B-\ka$ is invertible. So $\nabla_EE=0$, and $E^\perp$ is parallel along the integral curves of $E$. The first equation in \eqref{eq:matrix} is \eqref{eq:nablaE}. For the second let $X\perp E$ be parallel along such a curve and extended to a neighbourhood. Then
+\[
+R(X,E)E=-\nabla_E\nabla_XE-\nabla_{\nabla_XE-\nabla_EX}E=\Omega'X-\Omega^2X
+\]
+on the curve, while \eqref{eq:gauss} gives $R(X,E)E=\eps_0(cX+\eps\ka BX)$. Finally $\nabla H=\eps_0E(H)E$ and $\diver E=-\tr\Omega$, so $\Delta H=-\eps_0(H''-H'\tr\Omega)$. Insert this in \eqref{eq:split}.
+\end{proof}
+
+Fix an integral curve of $E$ in $\mathcal V'$ and a base point on it, and put $m=n-1$. Let $\mathcal C$ be the commutative algebra of complex $m\times m$ matrices generated by the identity and by the values of $B$ and $\Omega$ at the base point. For given $\ka$ the first two equations of \eqref{eq:matrix} are ordinary differential equations that preserve $\mathcal C\times\mathcal C$. So $B$ and $\Omega$ stay in $\mathcal C$. Commuting complex matrices have a common triangular form. Let $\chi_1,\dots,\chi_m\colon\mathcal C\to\C$ be the diagonal entries, which are homomorphisms of algebras. Choose square roots $\sqrt{\eps\eps_0}$ in $\{1,\ii\}$, and put
+\[
+a_i=\chi_i(\Omega),\qquad \la_i=\sqrt{\eps\eps_0}\,\chi_i(B),\qquad \tilde\ka=\sqrt{\eps\eps_0}\,\ka .
+\]
+Then \eqref{eq:trB} and \eqref{eq:matrix} give, if from now on we write $\ka$ for $\tilde\ka$, $c$ for $\eps_0c$ and $\Lambda$ for $\eps_0\Lambda$,
+\begin{gather}
+\la_i'=(\la_i-\ka)a_i,\qquad a_i'=a_i^2+\ka\la_i+c\quad(1\le i\le m),\qquad \sum_{i=1}^m\la_i=-3\ka,\label{eq:sys}\\
+\ka''=\ka'\sum_{i=1}^ma_i+\ka\Bigl(\ka^2+\sum_{i=1}^m\la_i^2-\Lambda\Bigr),\label{eq:B0}
+\end{gather}
+and $\ka'\neq0$. In the Riemannian case all square roots are $1$, and the $\la_i$ are the principal curvatures of $M$ in the directions orthogonal to $\nabla H$. Once $\ka=-\frac13\sum\la_i$ is inserted, \eqref{eq:sys} is a polynomial system, so its solutions are real analytic in $t$ and extend to a neighbourhood of the curve parameter in $\C$, where \eqref{eq:B0} remains true by the identity theorem. So all theorems of the introduction follow from the next one, as we show at the end of this section.
+\begin{theorem}\label{thm:ode}
+Let $m\ge1$ and $c,\Lambda\in\C$. If functions $\la_i,a_i$ $(1\le i\le m)$ and $\ka$, holomorphic near a point of $\C$, satisfy \eqref{eq:sys} and \eqref{eq:B0}, then $\ka$ is constant.
+\end{theorem}
+\begin{proof}[Proof of Theorems~\ref{thm:bmo}, \ref{thm:main} and \ref{thm:pseudo} from Theorem~\ref{thm:ode}]
+By Theorem~\ref{thm:ode} the set $\mathcal V$ is empty, so $\ip{\nabla H}{\nabla H}\equiv0$. If the induced metric is definite, then $\nabla H\equiv0$ for every local unit normal field, so $H^2$ is constant, since $M$ is connected. If $H\neq0$ is constant, \eqref{eq:split} gives $\eps\tr A^2=\Lambda$. This proves Theorems~\ref{thm:main} and~\ref{thm:bmo}; the scalar curvature is $n(n-1)c+n^2H^2-|A|^2$.
+
+Let $A$ be diagonalizable over $\R$ at every point, and suppose that $\nabla H\neq0$ on an open set. In this paragraph $\ka=-n\eps H/2$ is again the original function. By \eqref{eq:split} $\nabla\ka$ is an eigenvector for the eigenvalue $\ka$. On a smaller open set the multiplicity of $\ka$ is constant and the eigenspaces $D_\ka$ form a smooth bundle, on which the metric is nondegenerate. Since $D_\ka$ contains the null vector $\nabla\ka$, its rank is at least two. For sections $X,Y$ of $D_\ka$ equation \eqref{eq:codazzi} gives $X(\ka)\ip YY-Y(\ka)\ip XY=0$, because $(\ka-A)\nabla_XY$ is orthogonal to $D_\ka$. If $X$ is not null at a point, choose $Y$ orthogonal to $X$ with $\ip YY\neq0$ there. So $X(\ka)=0$. Vectors that are not null are dense in $D_\ka$, so $\nabla\ka$ is orthogonal to $D_\ka$. It lies in $D_\ka$, so it is zero, a contradiction.
+\end{proof}
+
+\subsection*{Linear form.} The rest of the paper is the proof of Theorem~\ref{thm:ode}. In the Riemannian case, the first two equations and the geometric statements of Lemma~\ref{lem:frame} are in \cite[Lemmas 2.3 and 2.4]{Wang}, and the third equation is a case of \cite[(2.11)]{Wang}. The following linear form and its quadratic invariant are in \cite[Lemma 4.2]{Wang}; see also \cite[Lemma 3.2]{FHY}. Polarization gives \eqref{eq:form}. New here are the other signatures and the use of complex time. Let $y_i'=-a_iy_i$ with $y_i\ne0$ at the base point, $\tau_i=y_i'$ and $\nu_i=-\la_iy_i$. Then
+\begin{equation}\label{eq:lin}
+y'=\tau,\qquad \tau'=\ka\nu-cy,\qquad \nu'=-\ka\tau
+\end{equation}
+for each triple $(y,\tau,\nu)=(y_i,\tau_i,\nu_i)$, and \eqref{eq:sys}, \eqref{eq:B0} become
+\begin{align}
+3\ka&=\sum_i\frac{\nu_i}{y_i},\tag{A}\label{eq:A}\\
+\ka''+\ka'\sum_i\frac{\tau_i}{y_i}&=\ka\Bigl(\ka^2+\sum_i\frac{\nu_i^2}{y_i^2}-\Lambda\Bigr).\tag{B}\label{eq:B}
+\end{align}
+A \emph{triple} is a solution of \eqref{eq:lin} that is not identically zero. For two triples the bilinear form
+\begin{equation}\label{eq:form}
+c\,y\tilde y+\tau\tilde\tau+\nu\tilde\nu
+\end{equation}
+is constant. Where $\ka$ is holomorphic on a simply connected domain, the triples are holomorphic, the functions $a_i=-\tau_i/y_i$ and $\la_i=-\nu_i/y_i$ are meromorphic, and \eqref{eq:A}, \eqref{eq:B} hold as identities between meromorphic functions.
+\begin{remark}
+For $c=1$ and real data, \eqref{eq:lin} says that the $y_i$ are linear functions on $\R^3$, restricted to a curve in $\Sph^2$ with geodesic curvature $\ka$. This is the auxiliary curve of \cite[Section 4.2]{Wang}. Then \eqref{eq:A} says that, where no $y_i$ vanishes and up to parametrization, this curve is a geodesic for the metric $\bigl(\prod|y_i|\bigr)^{2/3}g_{\Sph^2}$, and \eqref{eq:B} is one additional condition.
+\end{remark}
+
+\section{A curvature estimate}
+\begin{lemma}\label{lem:est}
+There is a constant $C=C(m)$ with the following property. Let $\ka$ be holomorphic for $|t|<r$, let $c\in\C$, and let $m$ triples with $y_i\not\equiv0$ satisfy \eqref{eq:A}. Then $|\ka(0)|\le C(1/r+|c|^{1/2})$.
+\end{lemma}
+\begin{proof}
+Otherwise there are $\ka_j,r_j,c_j$ with $|\ka_j(0)|\ge j(1/r_j+|c_j|^{1/2})$. After shrinking $r_j$ slightly, $\ka_j$ is continuous on the closed disc. Let $t_j$ maximise $|\ka_j(t)|(r_j-|t|)$ and let $M_j=|\ka_j(t_j)|$. Then $M_j\ge|\ka_j(0)|$, $M_j(r_j-|t_j|)\to\infty$, and $|\ka_j|\le2M_j$ on the disc of radius $(r_j-|t_j|)/2$ about $t_j$. The functions $\ka_j(t_j+s/M_j)/M_j$ are bounded by $2$ on discs whose radii tend to infinity. A subsequence converges locally uniformly to an entire function that is bounded by $2$. By Liouville's theorem it is a constant $k$, and $|k|=1$. The triples $(y,\tau/M_j,\nu/M_j)$ solve \eqref{eq:lin} in the variable $s$ with the rescaled $\ka_j$ and with $c_j/M_j^2\to0$ in place of $c$. Normalise them to length one at $s=0$ in the Hermitian norm of $\C^3$, which does not change the quotients $\nu_i/y_i$, and pass to limits. The limits are nontrivial solutions of $y'=\tau$, $\tau'=k\nu$, $\nu'=-k\tau$, so
+\[
+y_i=A_i+u_i,\qquad \nu_i=-ku_i,\qquad u_i=B_ie^{\ii ks}+C_ie^{-\ii ks}.
+\]
+If $y_i\equiv0$, then $\tau_i\equiv0$ and $\nu_i\equiv0$, which is excluded. So \eqref{eq:A} passes to the limit, first where no $y_i$ vanishes and then as an identity between meromorphic functions, and gives
+\[
+\sum_i\frac{u_i}{A_i+u_i}=-3\qquad\text{identically in }s .
+\]
+Let $e^{\ii ks}\to\infty$. The $i$-th term tends to $1$ if $B_i\ne0$. If $B_i=0$, it tends to $0$ when $A_i\neq0$, and it equals $1$ when $A_i=0$. So the sum tends to a number $\ge0$. This is a contradiction.
+\end{proof}
+\begin{corollary}\label{cor:entire}
+If $\ka$ extends to an entire function, then it is constant.
+\end{corollary}
+\begin{proof}
+Apply Lemma~\ref{lem:est} at every point and let $r\to\infty$. So $\ka$ is bounded.
+\end{proof}
+
+\emph{Assume from now on that $\ka$ is a solution as in Theorem~\ref{thm:ode} that is not constant.} By the corollary, the Taylor series of $\ka$ at the base point $0$ has a finite radius of convergence $R$. So there is a singular point $t_*$ with $|t_*|=R$: $\ka$ does not extend holomorphically to a neighbourhood of $t_*$. We derive a contradiction in the next two sections.
+
+\section{Blow-up at the singular point}\label{sec:blowup}
+\begin{proposition}\label{prop:blow}
+On the radius from $0$ to $t_*$ we have $|t-t_*|\,|\ka(t)|\to0$ as $t\to t_*$.
+\end{proposition}
+Let $\eps_j\to0$, $\eps_j>0$. By Lemma~\ref{lem:est} the functions $\eps_j\ka(t_*+\eps_js)$ are bounded on compact subsets of the open half plane $\mathcal H$ which is the limit of the rescaled discs. After passing to a subsequence they converge to a holomorphic function $\ka_0$ on $\mathcal H$. It suffices to show $\ka_0\equiv0$. \emph{Suppose that $\ka_0\not\equiv0$.}
+
+Normalise the triples $(y_i,\eps_j\tau_i,\eps_j\nu_i)$ to length one at a base point $s_0\in\mathcal H$ and pass to limits. We get triples for $\ka_0$ and $c=0$. None of their first components vanishes identically: $y\equiv0$ gives $\tau\equiv0$, then $\ka_0\nu\equiv0$ and $\nu\equiv0$. So the limits satisfy \eqref{eq:A} and \eqref{eq:B} with $c=\Lambda=0$. Let $p=\exp(\ii\int\ka_0\,\dd s)$. The limit triples have the form
+\begin{equation}\label{eq:null}
+\tau_i=\alpha_ip+\beta_ip^{-1},\qquad \nu_i=\ii(\alpha_ip-\beta_ip^{-1}),\qquad \alpha_i,\beta_i\in\C .
+\end{equation}
+Call the index $i$ \emph{constant} if $\alpha_i=\beta_i=0$, \emph{null} if exactly one of $\alpha_i,\beta_i$ is zero, and \emph{regular} otherwise. Not all indices are constant, since $\ka_0\not\equiv0$.
+
+\subsection{An algebraic curve}\label{sec:curve}
+Let $u(t)=(a_i,\la_i)_{i\le m}\in\C^{2m}$ be the original solution. With $\ka:=-\frac13\sum\la_i$, \eqref{eq:sys} is a polynomial vector field on $\C^{2m}$, and \eqref{eq:B0} becomes a polynomial condition $P(u)=0$ (in the biharmonic case see also \cite[Proposition 2.4]{FHY}). The fundamental matrix $G(t)$ of \eqref{eq:lin} with $G(0)=1$ lies in a connected algebraic group $\mathcal G$ of dimension $3$. If $c\neq0$, $\mathcal G$ is the special orthogonal group of the form \eqref{eq:form}. If $c=0$, it is the group of the maps $(y,\tau,\nu)\mapsto(y+\ell(\tau,\nu),\varrho(\tau,\nu))$ with $\ell$ linear and $\varrho\in\SO(2,\C)$. With $x_i=(y_i,\tau_i,\nu_i)(0)$ we have $u(t)=\Psi(G(t))$, where
+\[
+\Psi(G)=\Bigl(-\frac{(Gx_i)_2}{(Gx_i)_1},-\frac{(Gx_i)_3}{(Gx_i)_1}\Bigr)_{i\le m}.
+\]
+\begin{lemma}\label{lem:P}
+$P\circ\Psi$ does not vanish identically on $\mathcal G$.
+\end{lemma}
+\begin{proof}
+In this proof $'$ is the derivative along the vector field \eqref{eq:sys} at a point $\Psi(G)$. There is an index $i$ for which $(\tau_i,\nu_i)\not\equiv0$, since $\ka\not\equiv0$. If $c=0$, then $(\tau_i,\nu_i)$ solves a homogeneous linear system, so it does not vanish at $t=0$ either. Let $q\ge1$ be the number of those $x_k$ that are proportional to $x_i$, and let $g$ be the value of the quadratic form $cy^2+\tau^2+\nu^2$ at $x_i$. If $c\ne0$, then $\mathcal G$ acts transitively on the nonzero vectors with a given value of the form. If $c=0$, it acts transitively on the vectors with a given value $g\ne0$, while the vectors with $g=0$ and $(\tau,\nu)\ne0$ form two orbits, those of $(0,1,\ii)$ and of $(0,1,-\ii)$.
+
+\emph{Case $g\ne0$.} There is $G_0\in\mathcal G$ with $G_0x_i=e:=(0,0,\sqrt g)$. The stabiliser of $e$ is one-dimensional. It consists of rotations in the $(y,\tau)$-plane if $c\neq0$, and of the maps $y\mapsto y+\ell\tau$ if $c=0$. A vector whose first component vanishes under the whole stabiliser is proportional to $e$. So we can choose $G_0$ such that $(G_0x_k)_1\neq0$ for each $x_k$ not proportional to $x_i$. Near $G_0$ there are $G$ with $Gx_i=(y,0,\nu)$ and $y\to0$, $y\neq0$, because the map $G\mapsto Gx_i$ to the orbit is open. Put $x=-\nu/y\to\infty$. For the $q$ indices in question $a=0$ and $\la=x$, and all other $a_k,\la_k$ stay bounded. So $\ka=-qx/3+O(1)$. By \eqref{eq:sys}, to leading order $a'=\ka x$, $\la'=0$, $\la''=(x-\ka)\ka x$ for these indices, while $\la_k'=O(x)$ and $\la_k''=O(x^2)$ for the others. Therefore
+\begin{align*}
+\ka''-\ka'\sum_ka_k-\ka\Bigl(\ka^2+\sum_k\la_k^2-\Lambda\Bigr)
+&=x^3\Bigl[\frac{q^2}9\Bigl(1+\frac q3\Bigr)+\frac{q^2}3\Bigl(1+\frac q9\Bigr)\Bigr]+O(x^2).
+\end{align*}
+This is not zero for large $x$.
+
+\emph{Case $g=0$.} Now $\tau_i^2+\nu_i^2=-cy_i^2$. Let $\varsigma$ be the reflection $\nu\mapsto-\nu$. If we replace all $x_k$ by $\varsigma x_k$ and $G$ by $\varsigma G\varsigma\in\mathcal G$, then all $\la_k$ and $\ka$ change their signs, and so does $P\circ\Psi$. For $c=0$ the two null orbits are exchanged. So we may assume that there is $G_0$ with $G_0x_i=e:=(0,1,\ii)$. If $c\neq0$, put $w=(1,0,0)$ and $\mathcal Dv=(v_2+\ii v_3)w-c\,v_1e$. This operator is skew for the form, $\mathcal De=0$ and $\mathcal D^3=0$. So $\exp(s\mathcal D)$ lies in the stabiliser of $e$, and the first component of $\exp(s\mathcal D)v$ is $v_1+s(v_2+\ii v_3)$. If $c=0$, the maps $y\mapsto y+s(\tau+\ii\nu)$ lie in the stabiliser. In both cases a vector whose first component vanishes for all $s$ is proportional to $e$. So we can choose $G_0$ and then $G$ near $G_0$ as before, with $(Gx_i)_1=y\to0$ and $Gx_i\to e$. Put $x=-\tau/y\to\infty$. From $(\nu-\ii\tau)(\nu+\ii\tau)=-cy^2$ and $\nu+\ii\tau\to2\ii$ we get $a=x$ and $\la=\ii x+O(y)$ for the $q$ indices. With $d=1+\frac q3$ we have, to leading order, $\ka=-\ii qx/3$, $a'=dx^2$, $\la'=\ii dx^2$, $\la''=2\ii d^2x^3$ and $\ka''=-\frac q3\la''$, and the same expression equals
+\[
+-\frac{\ii q}3\,x^3\Bigl[2\Bigl(1+\frac q3\Bigr)^2-q\Bigl(1+\frac q3\Bigr)+\frac{q^2}9+q\Bigr]+O(x^2)=-\frac{\ii q}3\Bigl(2+\frac{4q}3\Bigr)x^3+O(x^2)\neq0 .\qedhere
+\]
+\end{proof}
+
+Let $Y$ be the Zariski closure of $\{u(t)\}$ in $\C^{2m}$, where $t$ runs through a small disc. It is irreducible. It lies in the closure of the image of $\Psi$, which is irreducible of dimension at most $3$, and in $\{P=0\}$, which does not contain this image by Lemma~\ref{lem:P}. So $\dim Y\le2$. By analytic continuation $u(t)\in Y$ for all $t$ with $|t|<R$ where $u$ is finite. Let $\overline Y\subset\mathbb P^{2m}$ be the projective closure and $Y_\infty$ its intersection with the hyperplane at infinity. Then $\dim Y_\infty\le1$.
+
+Let $v(s)=(a_i,\la_i)(s)$ belong to the limit solution. It is not identically zero, because $\ka_0\not\equiv0$. In homogeneous coordinates,
+\[
+[1:u(t_*+\eps_js)]=[\eps_j:\eps_ju(t_*+\eps_js)]\longrightarrow[0:v(s)],
+\]
+so $[v(s)]\in Y_\infty$ for all $s\in\mathcal H$ outside a discrete set, because $\overline Y$ is closed also in the usual topology. This set of $s$ is connected, and $[v(s)]$ is holomorphic there. So by the identity theorem the Zariski closure of the points $[v(s)]$ is irreducible, and its function field is isomorphic to the field generated by the quotients of the components of $v$. We conclude:
+\begin{equation}\label{eq:trdeg}
+\parbox{0.86\textwidth}{\emph{The field $K$ of meromorphic functions on $\mathcal H$ that is generated over $\C$ by the quotients of the components of $v$ has transcendence degree at most one over $\C$.}}
+\end{equation}
+
+\subsection{The projective system}
+Put $b_i=a_i/\ka_0$, $l_i=\la_i/\ka_0$ and $h=\ka_0'/\ka_0^2$. The functions $b_i$ and $l_i$ generate $K$, and $h\in K$ because $3\ka_0'=-\sum(\la_i-\ka_0)a_i$. By \eqref{eq:sys} and \eqref{eq:B0} the derivation $\delta=\ka_0^{-1}\,\dd/\dd s$ maps $K$ to itself, and
+\begin{gather}
+\delta b_i=b_i^2+l_i-hb_i,\qquad \delta l_i=(l_i-1)b_i-hl_i,\qquad \sum_il_i=-3,\label{eq:proj}\\
+2h^2+\delta h=h\sum_ib_i+1+\sum_il_i^2.\label{eq:projB}
+\end{gather}
+\begin{lemma}\label{lem:const}
+There are no numbers $b_i,l_i,h\in\C$ that satisfy \eqref{eq:proj} and \eqref{eq:projB} with $0$ in place of $\delta b_i,\delta l_i,\delta h$.
+\end{lemma}
+\begin{proof}
+From $l(b-h)=b$ and $b(b-h)=-l$ we get $l\bigl((b-h)^2+1\bigr)=0$. So each pair $(b_i,l_i)$ is $(0,0)$, $(h+\ii,1-\ii h)$ or $(h-\ii,1+\ii h)$. Let $\pi$ and $\pi'$ be the numbers of pairs of the second and of the third type, $S=\pi+\pi'$ and $D=\pi-\pi'$. Then $\sum l_i=-3$ gives $\ii hD=S+3$, and
+\[
+h\sum_ib_i+1+\sum_il_i^2=(Sh^2+\ii hD)+1+(S-Sh^2-2\ii hD)=1+S-\ii hD=-2 .
+\]
+So $h^2=-1$ and $D^2=(S+3)^2$. This is impossible, since $|D|\le S$.
+\end{proof}
+So $K\neq\C$. Hence $K$ is the function field of a compact Riemann surface $\Sigma$, and $\delta$ is a rational vector field on $\Sigma$. It is not zero, since otherwise all $b_i,l_i$ would be constant functions of $s$.
+\begin{lemma}\label{lem:zero}
+Let $Q\in\Sigma$ be a zero of $\delta$. Then it is impossible that for each $i$ either $b_i=l_i=0$ identically or $l_i/b_i\to\sigma_i\in\{\ii,-\ii\}$ at $Q$.
+\end{lemma}
+\begin{proof}
+Since $\delta$ vanishes at $Q$, it does not raise the order of a pole at $Q$, and $(\delta F)(Q)=0$ if $F$ is regular at $Q$. If all $b_i$ and $l_i$ are regular at $Q$, then so is $h$, since $3h=-\sum(l_i-1)b_i$. Then the values at $Q$ contradict Lemma~\ref{lem:const}. Otherwise let $\rho\ge1$ be the largest pole order at $Q$ among all $b_i,l_i,h$, and let $\hat b_i,\hat l_i,\hat h$ be the coefficients of $\zeta^{-\rho}$ in a local coordinate $\zeta$. The terms of order $2\rho$ in \eqref{eq:proj} and \eqref{eq:projB} give $\hat b_i(\hat b_i-\hat h)=0$ and $2\hat h^2=\hat h\sum\hat b_i+\sum\hat l_i^2$, and by assumption $\hat l_i=\sigma_i\hat b_i$. If $\hat h=0$, then all coefficients vanish, against the choice of $\rho$. If $\hat h\neq0$ and $\hat b_i=\hat h$ for exactly $\mu$ indices, then $2\hat h^2=\mu\hat h^2-\mu\hat h^2=0$, a contradiction.
+\end{proof}
+
+\subsection{The case of a regular index}
+Suppose that some index $i$ is regular. Then
+\[
+\frac{\tau_i-\ii\nu_i}{\tau_i+\ii\nu_i}=\frac{\alpha_i}{\beta_i}\,p^2\in K .
+\]
+Since $\ka_0\not\equiv0$, $p^2$ is not constant, so it has a pole $Q\in\Sigma$. From $\delta(p^2)=2\ii p^2$ we see that $\delta$ has a simple zero at $Q$. For every index $k$ that is not constant, $l_k/b_k=\nu_k/\tau_k=\ii(\alpha_kp^2-\beta_k)/(\alpha_kp^2+\beta_k)$ tends to $\ii$ at $Q$ if $\alpha_k\ne0$, and equals $-\ii$ if $\alpha_k=0$. This contradicts Lemma~\ref{lem:zero}.
+
+\subsection{The case that all indices are constant or null}
+Now $l_i=\sigma_ib_i$ with $\sigma_i\in\{\ii,-\ii\}$ for all $i$; for constant indices both sides are $0$. By Lemma~\ref{lem:zero}, $\delta$ has no zeros on $\Sigma$. So the $1$-form $\varpi$ with $\varpi(\delta)=1$ is holomorphic on $\Sigma$. We compute the residues of $\omega=h\varpi$. (Formally, $\omega=\dd\log\ka_0$.)
+
+Let $Q\in\Sigma$, and write $\delta=\zeta^{-\theta}(\gamma+O(\zeta))\,\dd/\dd\zeta$ near $Q$ with an integer $\theta\ge0$ and $\gamma\neq0$. Suppose that some $b_i$ or $h$ has a pole at $Q$. Let $\rho\ge1$ be the largest of these pole orders, and let $\hat b_i,\hat h$ be the coefficients of $\zeta^{-\rho}$. By \eqref{eq:proj} and \eqref{eq:projB}
+\[
+\delta b_i=b_i(b_i+\sigma_i-h),\qquad 2h^2+\delta h=h\sum_ib_i+1-\sum_ib_i^2 .
+\]
+The derivatives have poles of order at most $\rho+1+\theta$, with coefficients $-\rho\gamma\hat b_i$ and $-\rho\gamma\hat h$ at this order. All other terms have order at most $2\rho$. If $\rho<1+\theta$, all $\hat b_i$ and $\hat h$ vanish. If $\rho>1+\theta$, then $\hat b_i\in\{0,\hat h\}$ and $2\hat h^2=\hat h\sum\hat b_i-\sum\hat b_i^2=0$, so again all of them vanish. Both are impossible, so $\rho=1+\theta$. With $\Gamma=\rho\gamma$ we get
+\[
+\hat b_i\in\{0,\hat h-\Gamma\},\qquad 2\hat h^2-\Gamma\hat h=\hat h\sum_i\hat b_i-\sum_i\hat b_i^2 .
+\]
+Let $\mu$ be the number of indices with $\hat b_i\neq0$.
+\begin{itemize}
+\item If $\mu=0$, then $\hat h\ne0$, so $\hat h=\Gamma/2$.
+\item If $\mu\ge1$, put $\hat h-\Gamma=x\Gamma$ with $x\neq0$. Then $2(1+x)^2-(1+x)=\mu x$, that is, $2x^2+(3-\mu)x+1=0$. If the roots are not real, then $\Real x=(\mu-3)/4\ge-\frac12$. If they are real, then $(\mu-3)^2\ge8$, so $\mu\ge6$ and both roots are positive. In all cases $\Real(1+x)>0$.
+\end{itemize}
+Since $\varpi=\gamma^{-1}\zeta^{\theta}(1+O(\zeta))\,\dd\zeta$ and $\rho=\theta+1$, the form $\omega$ has a simple pole at $Q$ with residue $\hat h/\gamma=\rho\,\hat h/\Gamma$. This is $\rho/2$ or $\rho(1+x)$, and its real part is positive.
+
+At all other points $\omega$ is holomorphic. The sum of all residues of $\omega$ is $0$. So neither $h$ nor any $b_i$ has a pole on $\Sigma$. Then all $b_i$ and $l_i$ are constant and $K=\C$, a contradiction. This proves Proposition~\ref{prop:blow}. \qed
+
+\section{Removal of the singularity}\label{sec:removal}
+Let $r=|t-t_*|$ on the radius, and use $r$ as the variable. So $t=t_*+er$ with $e=-t_*/R$, $|e|=1$. If we write $\ka,\tau_i,\nu_i,c,\Lambda$ for $e\ka,e\tau_i,e\nu_i,e^2c,e^2\Lambda$, this keeps \eqref{eq:lin}, \eqref{eq:A}, \eqref{eq:B}. Now $'=\dd/\dd r$, and $r\ka\to0$ as $r\to0$ by Proposition~\ref{prop:blow}. Let $p=\exp(\ii\int\ka\,\dd r)$. We write $r^{-o(1)}$ for quantities that are $O(r^{-\eta})$ for every $\eta>0$, and $r^{1-o(1)}$ for $r$ times such a quantity. Then $|p|^{\pm1}\le r^{-o(1)}$, and by Gronwall's lemma every triple is $r^{-o(1)}$.
+
+\subsection{Asymptotics of the triples}
+Since $y'=\tau$ is integrable, $y$ has a limit $y^*$ for each triple. From $(\tau\mp\ii\nu)'=\pm\ii\ka(\tau\mp\ii\nu)-cy$ it follows that
+\begin{equation}\label{eq:alphabeta}
+(\tau-\ii\nu)p^{-1}\to2\alpha,\qquad(\tau+\ii\nu)p\to2\beta ,
+\end{equation}
+with errors $r^{1-o(1)}$. The linear map (triple) $\mapsto(y^*,\alpha,\beta)$ is injective. For $c\ne0$ this holds because the nondegenerate form \eqref{eq:form} of two triples equals $cy^*\tilde y^*+2(\alpha\tilde\beta+\beta\tilde\alpha)$. For $c=0$ it is clear. Let $J=\{i:y_i^*=0\}$ and $m_J=|J|$. For $i\in J$ we have $(\alpha_i,\beta_i)\neq(0,0)$.
+
+Suppose that $J=\emptyset$. Then \eqref{eq:A} gives $\ka=r^{-o(1)}$. So $\ka$ is integrable, $p$ has a nonzero limit, and all triples converge, with $y_i^*\ne0$. At this limit the system \eqref{eq:lin} with $\ka$ given by \eqref{eq:A} is regular. So $\ka$ extends holomorphically to a neighbourhood of $t_*$, a contradiction. \emph{From now on let $J\ne\emptyset$.}
+
+Since $r\ka\to0$, we have $p(xr)/p(r)\to1$ for fixed $x\in(0,1]$, and $|p(xr)/p(r)|^{\pm1}\le x^{-\eta(r)}$ for $0<x\le1$ with $\eta(r)\to0$. Since $|p|^{\pm1}\le r^{-o(1)}$, the errors in \eqref{eq:alphabeta} are small also in comparison with the smaller one of $|p|$ and $|p|^{-1}$. So for $i\in J$
+\begin{equation}\label{eq:y}
+y_i(r)=\int_0^r\tau_i=r\bigl(\alpha_ip(1+o(1))+\beta_ip^{-1}(1+o(1))\bigr).
+\end{equation}
+\begin{lemma}\label{lem:w}
+For $i\in J$ let $w_i=r\tau_i/y_i$. Then $w_i\to1$, and for small $r$ we have $|\nu_i|+|\alpha_ip|+|\beta_ip^{-1}|\le C|\tau_i|$ and
+\[
+|w_i-1|\le Cr^{-1}\int_0^r(r\rho)^{1/2}|\ka(\rho)|\,\dd\rho+Cr^2 .
+\]
+\end{lemma}
+\begin{proof}
+Let $i\in J$ and $\ell_i=|\alpha_ip|+|\beta_ip^{-1}|$. By \eqref{eq:alphabeta} and \eqref{eq:y}, both $\tau_i$ and $y_i/r$ are $\alpha_ip+\beta_ip^{-1}+o(\ell_i)$, and $|\nu_i|\le(1+o(1))\ell_i$. So the first two statements hold if $|\alpha_ip+\beta_ip^{-1}|\ge\eta\,\ell_i$ for some $\eta>0$ and all small $r$. If there is no such $\eta$, then $\alpha_i\beta_i\neq0$, and there are $r_j\to0$ with $p(r_j)^2\to-\beta_i/\alpha_i$. The zeros of the functions $y_k$ are discrete for $r>0$, so we can choose the $r_j$ such that $y_k(r_j)\ne0$ for all $k$. Let $J_0\subset J$ be the set of the indices $k$ with $\alpha_k\beta_k\ne0$ and $\beta_k/\alpha_k=\beta_i/\alpha_i$. The triples with index in $J_0$ have $y^*=0$ and proportional $(\alpha,\beta)$. By injectivity they are proportional, so $\nu_k/y_k$ is the same function for all $k\in J_0$. At $r=r_j$ we have $|r\nu_k/y_k|\to\infty$ for $k\in J_0$, while $r\nu_k/y_k$ stays bounded for $k\in J\setminus J_0$ and tends to $0$ for $k\notin J$. This contradicts $3r\ka=\sum_kr\nu_k/y_k\to0$.
+
+Integration by parts gives $r\tau_i-y_i=\int_0^r\rho\,(\ka\nu_i-cy_i)\,\dd\rho$. The estimate follows from this, from $|y_i(r)|\ge\frac12r|\tau_i(r)|$, and from $|\nu_i(\rho)|\le C(r/\rho)^{1/2}|\tau_i(r)|$ and $|y_i(\rho)|\le C\rho(r/\rho)^{1/2}|\tau_i(r)|$ for $\rho\le r$.
+\end{proof}
+
+\subsection{An Euler equation}
+Differentiate \eqref{eq:A} twice with the help of \eqref{eq:lin}. The first derivative is
+\begin{equation}\label{eq:Aprime}
+3\ka'=-\ka\sum_i\frac{\tau_i}{y_i}-\sum_i\frac{\tau_i\nu_i}{y_i^2},
+\end{equation}
+or, after multiplication by $r$ and by \eqref{eq:A},
+\begin{equation}\label{eq:first}
+3r\ka'=-\ka\Bigl(3+\sum_iw_i\Bigr)-\sum_i(w_i-1)\frac{\nu_i}{y_i},\qquad w_i:=\frac{r\tau_i}{y_i}\ \text{ for all }i .
+\end{equation}
+The second derivative is
+\[
+3\ka''=-\ka'\sum_i\frac{\tau_i}{y_i}-3\ka^3+(m+3)c\,\ka+2\ka\sum_i\frac{\tau_i^2}{y_i^2}-\ka\sum_i\frac{\nu_i^2}{y_i^2}+2\sum_i\frac{\tau_i^2\nu_i}{y_i^3}.
+\]
+Add \eqref{eq:B}. The terms $\ka\sum\nu_i^2/y_i^2$ cancel, and we get
+\begin{equation}\label{eq:star}
+2\ka''=-\ka'\sum_i\frac{\tau_i}{y_i}-\ka^3+\frac{(m+3)c-\Lambda}2\,\ka+\ka\sum_i\frac{\tau_i^2}{y_i^2}+\sum_i\frac{\tau_i^2\nu_i}{y_i^3}.
+\end{equation}
+Multiply by $r^2$ and write $r^2\tau_i^2\nu_i/y_i^3=w_i^2\nu_i/y_i=\bigl((w_i-1)^2+2w_i-1\bigr)\nu_i/y_i$. By \eqref{eq:A} and \eqref{eq:Aprime}, $\sum\nu_i/y_i=3\ka$ and $\sum w_i\nu_i/y_i=-3r\ka'-\ka\sum w_i$. With $S=\sum_iw_i$ and $S_2=\sum_iw_i^2$ we get the exact identity
+\begin{equation}\label{eq:exact}
+2r^2\ka''+(S+6)\,r\ka'+\Bigl(3+2S-S_2+r^2\ka^2-\frac{(m+3)c-\Lambda}2\,r^2\Bigr)\ka=\sum_{i=1}^m(w_i-1)^2\frac{\nu_i}{y_i}.
+\end{equation}
+For $i\in J$ we have $w_i\to1$. For $i\notin J$ we have $w_i=r^{1-o(1)}$ and $\nu_i/y_i=r^{-o(1)}$. Since $r\ka\to0$, \eqref{eq:exact} becomes
+\begin{equation}\label{eq:euler}
+2r^2\ka''+\bigl(m_J+6+o(1)\bigr)r\ka'+\bigl(m_J+3+o(1)\bigr)\ka=\sum_{i\notin J}\frac{\nu_i}{y_i}+\sum_{i\in J}(w_i-1)^2\frac{\nu_i}{y_i}+r^{1-o(1)}.
+\end{equation}
+The exponents of the left side are the roots of $2\sigma^2+(m_J+4)\sigma+m_J+3$. This polynomial has the value $1$ at $\sigma=-1$, and its vertex lies at $-(m_J+4)/4<-1$. So \emph{both exponents have real part less than $-1$.}
+
+\subsection{\texorpdfstring{$\ka$}{kappa} is bounded}\label{sec:bounded}
+\emph{Step 1: $\ka=O(r^{-1/2})$.} Suppose not. Let $M(r)=\max_{\rho\in[r,r_0]}\rho^{1/2}|\ka(\rho)|$. Then $M(r)\to\infty$ and $r^{1/2}M(r)\to0$ as $r\to0$. There are $r_j\to0$ with $r_j^{1/2}|\ka(r_j)|=M(r_j)$ and $r^{1/2}M(r)\le r_j^{1/2}M(r_j)$ for $r\le r_j$. (Take a maximum point of $r^{1/2}M(r)$ on $(0,\eta]$ and move to the right to the first point where $\rho^{1/2}|\ka(\rho)|=M(\rho)$. On the way $M$ does not change.) The functions $\hat\ka_j(s)=r_j^{1/2}\ka(r_js)/M(r_j)$ satisfy $|\hat\ka_j(s)|\le\max(s^{-1/2},s^{-1})$ and $|\hat\ka_j(1)|=1$. Divide \eqref{eq:euler} at $r=r_js$ by $r_j^{-1/2}M(r_j)$. The first sum on the right is $r^{-o(1)}$, so its quotient tends to $0$. By Lemma~\ref{lem:w} and $|\nu_i/y_i|\le C/r$, the second sum is at most
+\[
+o(1)\,r^{-2}\int_0^r(r\rho)^{1/2}|\ka(\rho)|\,\dd\rho+o(1),
+\]
+and its quotient tends to $0$ as well, locally uniformly in $s\in(0,\infty)$, because the quotient of the integral term without the factor $o(1)$ is $s^{-3/2}\int_0^su^{1/2}|\hat\ka_j(u)|\,\dd u$, and $u^{1/2}|\hat\ka_j(u)|\le\max(1,u^{-1/2})$. By \eqref{eq:first}, Lemma~\ref{lem:w} and the same estimates, $s\hat\ka_j'$ is bounded on compact subsets of $(0,\infty)$, uniformly in $j$, and then $s^2\hat\ka_j''$ is bounded there by \eqref{eq:euler}. So a subsequence of $\hat\ka_j$ converges in $C^1$ on compact sets to a solution of
+\[
+2s^2\hat\ka''+(m_J+6)s\hat\ka'+(m_J+3)\hat\ka=0\quad\text{on }(0,\infty),\qquad |\hat\ka(1)|=1,\qquad \hat\ka=O(1/s)\ \text{ as }s\to0 .
+\]
+Since both exponents have real part less than $-1$, only the solution $0$ is $O(1/s)$ at $0$. This is a contradiction.
+
+\emph{Step 2: $\ka$ is bounded.} By Step 1, $\ka$ is integrable. So $p\to p_*\neq0$, and all triples converge, with $\tau_i^*=\alpha_ip_*+\beta_ip_*^{-1}\neq0$ for $i\in J$ by Lemma~\ref{lem:w}. Now the first sum on the right of \eqref{eq:euler} is bounded, and we repeat the argument of Step 1 with $M(r)=\max_{[r,r_0]}|\ka|$. If $\ka$ is not bounded, then $M(r)\to\infty$, and $rM(r)\to0$ by Step 1. There are $r_j\to0$ with $|\ka(r_j)|=M(r_j)$ and $rM(r)\le r_jM(r_j)$ for $r\le r_j$, and $\hat\ka_j(s)=\ka(r_js)/M(r_j)$ satisfies $|\hat\ka_j(s)|\le\max(1,s^{-1})$ and $|\hat\ka_j(1)|=1$. Now $u^{1/2}|\hat\ka_j(u)|\le\max(u^{1/2},u^{-1/2})$, which is again integrable on bounded intervals. The rest is unchanged.
+
+\subsection{Holomorphic extension}
+Since $\ka$ is bounded, $\tau_i-\tau_i^*$ and $\nu_i-\nu_i^*$ are $O(r)$, and $w_i-1=O(r)$ for $i\in J$. By \eqref{eq:first}, $r\ka'$ is bounded. So in \eqref{eq:exact} the coefficients differ by $O(r)$ from their limits, and the right side is $\sum_{i\notin J}\nu_i^*/y_i^*+O(r)$. Variation of constants, with exponents of negative real part, gives $\ka=\ka_*+O(r)$ and $r\ka'=O(r)$, where $(m_J+3)\ka_*=\sum_{i\notin J}\nu_i^*/y_i^*$.
+
+Let $(X,T,N)$ be the vector functions with values in $\C^3$ such that $y_i=\ip{x_i}X$, $\tau_i=\ip{x_i}T$, $\nu_i=\ip{x_i}N$ for the initial vectors $x_i$, with the complex bilinear product on $\C^3$. (They are the rows of the matrix $\operatorname{diag}(1,e,e)\,G(t_*+er)$ with $G$ as in Section~\ref{sec:curve}.) They satisfy \eqref{eq:lin} and converge to $(X_*,T_*,N_*)$. Put $F=\bigl(T-(X-X_*)/r\bigr)/r$. Then $X=X_*+r(T-rF)$ and
+\[
+rT'=r(\ka N-cX),\qquad rN'=-r\ka T,\qquad rF'=-2F+\ka N-cX .
+\]
+Since $T-(X-X_*)/r=O(r)$, $F$ is bounded, so $F=F_*+O(r)$ with $F_*=\frac12(\ka_*N_*-cX_*)$. For $i\in J$ we have $y_i=r\ip{x_i}{T-rF}$ with $\ip{x_i}{T_*}=\tau_i^*\ne0$, and $w_i-1=r\ip{x_i}F/\ip{x_i}{T-rF}$. So the terms with $i\in J$ on the right side of \eqref{eq:exact} are
+\[
+(w_i-1)^2\frac{\nu_i}{y_i}=r\,\frac{\ip{x_i}F^2\,\ip{x_i}N}{\ip{x_i}{T-rF}^3},
+\]
+and \eqref{eq:exact} has the form
+\[
+r(r\ka')'=\Theta(r,T,N,F,\ka,r\ka')
+\]
+with $\Theta$ holomorphic near $(0,T_*,N_*,F_*,\ka_*,0)$. Together, $U=(T,N,F,\ka,r\ka')$ solves a system of Briot--Bouquet type
+\[
+rU'=\mathcal F(r,U),\qquad U=U_*+O(r),\qquad \mathcal F(0,U_*)=0 .
+\]
+The $(T,N)$ part of $\mathcal F$ has the factor $r$, so it gives the eigenvalue $0$ of $\partial_U\mathcal F(0,U_*)$. The other eigenvalues are $-2$ and the two exponents of \eqref{eq:euler}. So all eigenvalues of $L=\partial_U\mathcal F(0,U_*)$ have real part $\le0$.
+
+The function $W=(U-U_*)/r$ is bounded on the radius, and it satisfies
+\[
+rW'=(L-1)W+g(r,W),\qquad g(r,W)=r^{-1}\mathcal F(r,U_*+rW)-LW .
+\]
+Here $g$ is holomorphic near $\{0\}\times\C^d$, where $d$ is the number of components of $U$, and on bounded sets its Lipschitz constant in $W$ is $O(r)$, because $\mathcal F(0,U_*)=0$. A bounded solution on $(0,r_0]$ satisfies
+\begin{equation}\label{eq:fix}
+W(r)=\int_0^1s^{-L}g\bigl(sr,W(sr)\bigr)\,\dd s ,
+\end{equation}
+and the integral converges, since $\|s^{-L}\|\le C_\eta s^{-\eta}$ for every $\eta>0$. For small $r_0$ the right side of \eqref{eq:fix} is a contraction on the functions bounded by a suitable constant, both for continuous functions on $(0,r_0]$ and for holomorphic functions of $r$ in the disc $|r|<2r_0$. The holomorphic fixed point restricts to a continuous one, so by uniqueness it equals $W$ on the radius. Hence $\ka$ coincides on the radius near $t_*$ with a function that is holomorphic in a neighbourhood of $t_*$. This contradicts the choice of $t_*$ and completes the proof of Theorem~\ref{thm:ode}. \qed
+
+\begin{remark}
+Equation \eqref{eq:A} alone, that is, the system \eqref{eq:sys} without \eqref{eq:B0}, has many solutions that are not constant. For $c=0$ take integers $\pi,\pi'\ge0$ with $\pi\neq\pi'$ and $\pi+\pi'\le m$, and put $k=-\ii(\pi-\pi')/(\pi+\pi'+3)$ and $\ka=k/t$. Let $(a_i,\la_i)$ be $(-1+\ii k,\,k+\ii)/t$ for $\pi$ indices, $(-1-\ii k,\,k-\ii)/t$ for $\pi'$ indices, and $(0,0)$ for the others. In the Riemannian case the derivation in Section~\ref{sec:reduction} gives real solutions of \eqref{eq:sys} for every \emph{biconservative} hypersurface with nonconstant mean curvature, that is, when only the first equation in \eqref{eq:split} is required. Many such hypersurfaces exist \cite{FO}. By Corollary~\ref{cor:entire} their curvature $\ka$ along a gradient curve, where it is not constant, has singularities at finite complex times.
+\end{remark}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{99}\small
+\bibitem{Abraham} M. Abraham, \emph{Every biharmonic hypersurface in Euclidean space is minimal}, preprint, 2026.
+\bibitem{AK} A. Arvanitoyeorgos and G. Kaimakamis, \emph{Hypersurfaces of type $M^3_2$ in $E^4_2$ with proper mean curvature vector}, J. Geom. Phys. \textbf{63} (2013), 99--106.
+\bibitem{BMO08} A. Balmu\c{s}, S. Montaldo and C. Oniciuc, \emph{Classification results for biharmonic submanifolds in spheres}, Israel J. Math. \textbf{168} (2008), 201--220.
+\bibitem{BMO10} A. Balmu\c{s}, S. Montaldo and C. Oniciuc, \emph{Biharmonic hypersurfaces in 4-dimensional space forms}, Math. Nachr. \textbf{283} (2010), 1696--1705.
+\bibitem{CMO01} R. Caddeo, S. Montaldo and C. Oniciuc, \emph{Biharmonic submanifolds of $S^3$}, Internat. J. Math. \textbf{12} (2001), 867--876.
+\bibitem{CMO02} R. Caddeo, S. Montaldo and C. Oniciuc, \emph{Biharmonic submanifolds in spheres}, Israel J. Math. \textbf{130} (2002), 109--123.
+\bibitem{Chen88} B.-Y. Chen, \emph{Null $2$-type surfaces in $E^3$ are circular cylinders}, Kodai Math. J. \textbf{11} (1988), 295--299.
+\bibitem{Chen91} B.-Y. Chen, \emph{Some open problems and conjectures on submanifolds of finite type}, Soochow J. Math. \textbf{17} (1991), 169--188.
+\bibitem{Defever} F. Defever, \emph{Hypersurfaces of $E^4$ satisfying $\Delta\vec H=\lambda\vec H$}, Michigan Math. J. \textbf{44} (1997), 355--363.
+\bibitem{FL} A. Ferr\'andez and P. Lucas, \emph{Null finite type hypersurfaces in space forms}, Kodai Math. J. \textbf{14} (1991), 406--419.
+\bibitem{FO} D. Fetcu and C. Oniciuc, \emph{Biharmonic and biconservative hypersurfaces in space forms}, in: Differential geometry and global analysis, Contemp. Math. \textbf{777}, Amer. Math. Soc., Providence, RI, 2022, pp.~65--90.
+\bibitem{Fu15} Y. Fu, \emph{Null $2$-type hypersurfaces with at most three distinct principal curvatures in Euclidean space}, Taiwanese J. Math. \textbf{19} (2015), 519--533.
+\bibitem{FHY} Y. Fu, M.-C. Hong and D. Yang, \emph{Biharmonic hypersurfaces in space forms}, preprint, arXiv:2610.04165, 2026.
+\bibitem{FHZ21} Y. Fu, M.-C. Hong and X. Zhan, \emph{On Chen's biharmonic conjecture for hypersurfaces in $\R^5$}, Adv. Math. \textbf{383} (2021), 107697.
+\bibitem{FHZ23} Y. Fu, M.-C. Hong and X. Zhan, \emph{Biharmonic conjectures on hypersurfaces in a space form}, Trans. Amer. Math. Soc. \textbf{376} (2023), 8411--8445.
+\bibitem{FZ} Y. Fu and X. Zhan, \emph{Hypersurfaces satisfying $\Delta\vec H=\lambda\vec H$ in $\mathbb E^5$}, J. Math. Anal. Appl. \textbf{503} (2021), 125337.
+\bibitem{GLV} Z. Guan, H. Li and L. Vrancken, \emph{Four dimensional biharmonic hypersurfaces in nonzero space forms have constant mean curvature}, J. Geom. Phys. \textbf{160} (2021), 103984.
+\bibitem{HV} Th. Hasanis and Th. Vlachos, \emph{Hypersurfaces in $E^4$ with harmonic mean curvature vector field}, Math. Nachr. \textbf{172} (1995), 145--169.
+\bibitem{Jiang} G. Y. Jiang, \emph{$2$-harmonic maps and their first and second variational formulas}, Chinese Ann. Math. Ser. A \textbf{7} (1986), 389--402.
+\bibitem{KU} N. Koiso and H. Urakawa, \emph{Biharmonic submanifolds in a Riemannian manifold}, Osaka J. Math. \textbf{55} (2018), 325--346.
+\bibitem{Wang} Z. Wang, \emph{Minimality and nonlinear spectral rigidity of hypersurfaces in real space forms}, preprint, arXiv:2610.00214, 2026.
+\bibitem{YLD} C. Yang, J. Liu and L. Du, \emph{Four dimensional hypersurfaces with proper mean curvature vector field in pseudo-Riemannian space forms}, preprint, arXiv:2303.02362, 2023.
+\bibitem{YZ} D. Yang and X. Zhan, \emph{On $\alpha$-biharmonic hypersurfaces in $\R^6$}, Rev. R. Acad. Cienc. Exactas F\'is. Nat. Ser. A Mat. RACSAM \textbf{119} (2025), 46.
+\end{thebibliography}
+\end{document}
