@@ -1,9 +1,9 @@
 # Every Biharmonic Hypersurface in a Sphere Has Constant Mean Curvature, as Conjectured in 2008
 
 **Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Version:** `v1` (2026-12-26)  
+**Version:** `v2` (2026-12-26)  
 **Permanent record:** https://mathpreprints.org/JKNWH.LRGTL  
-**Preprint (Zenodo, v1):** https://doi.org/10.5281/zenodo.25647170  
+**Preprint (Zenodo, v2):** https://doi.org/10.5281/zenodo.25652174  
 **All versions (Zenodo):** https://doi.org/10.5281/zenodo.25647169
 
 ## Abstract
@@ -14,12 +14,18 @@ We prove that every connected biharmonic hypersurface of the unit sphere S^(n+1)
 
 Lean 4 source: https://github.com/david44hello/paper_biharmonic_hypersurfaces/tree/main/lean (see the [claim map](lean/CLAIM_MAP.tsv) and [proof guide](lean/WHAT_TO_READ.md)). Lean 4 and `nanoda` 0.4.32 checked the proofs. All four main theorems use only Lean’s three standard axioms, without any assumed outside theorem or computer calculation. The four statements checked by `lake comparator` are Theorems 1.1, 1.2, 1.3 and 2.3. The geometric results concern connected smooth immersed hypersurfaces of dimension at least two. In the unit sphere, stationarity of the bienergy under compactly supported chart variations with the induced metric held fixed implies constant squared mean curvature. The same conclusion holds in Riemannian space forms if the rough Laplacian of the mean curvature vector is a constant real multiple of that vector. In pseudo-Riemannian space forms with nondegenerate induced metric, this equation forces the gradient of the scalar mean curvature to have squared length zero. Constancy of the squared mean curvature follows if the induced metric is definite or the shape operator is diagonalizable over the reals everywhere. Theorem 2.3 proves local constancy of the curvature in the constrained holomorphic system. The classification of proper biharmonic hypersurfaces, the higher-codimension conjecture and the general question of nonzero null gradients remain open in the paper.
 
+Theorem numbers as in version 2 of the paper.
+
+Blog and proof news: https://mathpreprints.org/u/davegoel/lean/repo/paper_biharmonic_hypersurfaces/
+
 ## Contents
 
-- `paper/biharmonic_hypersurfaces_v1.pdf`: the paper (v1, 12 pages).
-- `paper/biharmonic_hypersurfaces_v1.tex`: its LaTeX source.
+- `paper/biharmonic_hypersurfaces_v2.pdf`: the paper (v2, 12 pages).
+- `paper/biharmonic_hypersurfaces_v2.tex`: its LaTeX source.
 - `lean/`: the Lean 4 formalization.
 - `SHA256SUMS`: checksums of the files.
+
+Earlier versions remain available at their tags.
 
 ## License
 
@@ -31,9 +37,9 @@ Lean 4 source: https://github.com/david44hello/paper_biharmonic_hypersurfaces/tr
 
 Independent RFC 3161 and OpenTimestamps (Bitcoin blockchain) cryptographic timestamp proofs for each public release:
 
-- **`v1`** — [`timestamps/v1/TIMESTAMP_PROOF.md`](timestamps/v1/TIMESTAMP_PROOF.md) | signed manifest [`timestamps/v1/SHA256SUMS.txt`](timestamps/v1/SHA256SUMS.txt) (3 files: PDF, TeX source, source archive) | RFC 3161 (DigiCert): `2026-12-26 04:55:26 UTC` (verified) | Bitcoin (OpenTimestamps): **Confirmed in Bitcoin block #981647** (`2026-12-26 05:12:05 UTC`)
+- **`v1`** — [`timestamps/v1/TIMESTAMP_PROOF.md`](https://github.com/david44hello/paper_biharmonic_hypersurfaces/blob/main/timestamps/v1/TIMESTAMP_PROOF.md) | signed manifest [`timestamps/v1/SHA256SUMS.txt`](https://github.com/david44hello/paper_biharmonic_hypersurfaces/blob/main/timestamps/v1/SHA256SUMS.txt) (3 files: PDF, TeX source, source archive) | RFC 3161 (DigiCert): `2026-12-26 04:55:26 UTC` (verified) | Bitcoin (OpenTimestamps): **Confirmed in Bitcoin block #981647** (`2026-12-26 05:12:05 UTC`)
 
-- **`v1.01`** — [`timestamps/v1.01/TIMESTAMP_PROOF.md`](timestamps/v1.01/TIMESTAMP_PROOF.md) | signed manifest [`timestamps/v1.01/SHA256SUMS.txt`](timestamps/v1.01/SHA256SUMS.txt) (137 files: lean/) | RFC 3161 (DigiCert): `2026-12-26 08:35:43 UTC` (verified) | Bitcoin (OpenTimestamps): Pending Bitcoin confirmation (submitted `2026-12-26 08:35 UTC`)
+- **`v1.01`** — [`timestamps/v1.01/TIMESTAMP_PROOF.md`](https://github.com/david44hello/paper_biharmonic_hypersurfaces/blob/main/timestamps/v1.01/TIMESTAMP_PROOF.md) | signed manifest [`timestamps/v1.01/SHA256SUMS.txt`](https://github.com/david44hello/paper_biharmonic_hypersurfaces/blob/main/timestamps/v1.01/SHA256SUMS.txt) (137 files: lean/) | RFC 3161 (DigiCert): `2026-12-26 08:35:43 UTC` (verified) | Bitcoin (OpenTimestamps): Pending Bitcoin confirmation (submitted `2026-12-26 08:35 UTC`)
 
 Each proof certifies its own signed `timestamps/<version>/SHA256SUMS.txt` manifest (distinct from any repository root `SHA256SUMS` file), listing the exact files covered by that release timestamp.
 
